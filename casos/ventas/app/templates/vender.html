@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+<form method="post" action="/api/ventas"><button>Vender</button></form>
+<a href="/venta/{{ v.id }}?x={{ y }}">Ver</a>
+<button data-url="/api/ventas/{{ v.id }}/revisada">Ya</button>
+<script>api("/api/ventas/{{ v.id }}/" + (EDITAR ? "anular" : "revisada"));</script>

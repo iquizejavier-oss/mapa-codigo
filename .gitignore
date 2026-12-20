@@ -1,0 +1,13 @@
+/target/
+node_modules/
+/ui/dist/
+/src-tauri/gen/
+*.log
+.env
+.env.*
+# Los de ejemplo no tienen claves reales y hacen falta para las pruebas.
+!/casos/**/.env*
+/programa/
+
+# Configuración local de Claude Code
+/.claude/
