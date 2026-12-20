@@ -1,8 +1,7 @@
 use nucleo::explicar::{Explicacion, Objetivo, armar_pedido, armar_pedido_lectura, preguntar};
 use nucleo::modelo::{Analisis, Parte};
-use nucleo::procesos::{correr, preparar};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 fn tienda() -> Analisis {
     let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../casos/tienda");
@@ -59,6 +58,8 @@ fn si_claude_falta_lo_dice() {
 #[cfg(windows)]
 #[test]
 fn si_tarda_demasiado_lo_detiene() {
+    use nucleo::procesos::{correr, preparar};
+    use std::time::Instant;
     let inicio = Instant::now();
     let mut c = preparar(Path::new(r"C:\Windows\System32\ping.exe"));
     c.args(["-n", "20", "127.0.0.1"]);
