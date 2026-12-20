@@ -100,7 +100,37 @@ ui/           interfaz en React 19, TypeScript, React Flow y CodeMirror 6
 casos/        proyectos pequeños de ejemplo para las pruebas
 ```
 
-El código, los comentarios y la interfaz están en español a propósito: el proyecto es para hispanohablantes que aprenden. Ver [CONTRIBUTING.md](CONTRIBUTING.md).
+El código, los comentarios y la interfaz están en español a propósito: el proyecto es para hispanohablantes que aprenden.
+
+## Stack
+
+| Capa | Tecnología |
+|---|---|
+| Análisis | Rust 2024, tree-sitter (TypeScript, Python) |
+| Programa de escritorio | Tauri 2 (WebView2 en Windows) |
+| Interfaz | React 19, TypeScript, Vite, React Flow, CodeMirror 6 |
+| Servidor MCP | Rust, JSON-RPC por entrada y salida estándar |
+| Pruebas | `cargo test`, Vitest y Testing Library |
+
+## GitHub Actions
+
+| Cuándo | Flujo | Qué corre |
+|---|---|---|
+| Pull request a `dev` o a `main` | [`ci.yml`](.github/workflows/ci.yml) | Pruebas y revisión (clippy) del análisis y del MCP en Windows, macOS y Linux; tipos y pruebas de la interfaz y revisión de todo el programa en Windows |
+| Etiqueta `v*` subida a `main` | [`release.yml`](.github/workflows/release.yml) | Arma el instalador de Windows y el servidor MCP para Windows, Linux y macOS en un **borrador** de versión, para revisarlo antes de publicarlo |
+| A mano | `ci.yml` | Las mismas pruebas, desde la pestaña Actions |
+
+Subir a `dev` o a `main` no corre nada: los cambios llegan ahí solo por pull requests que ya pasaron las pruebas.
+
+## Flujo de trabajo
+
+- `main` es la rama estable y `dev` la de integración. **Nunca se trabaja directo en `main` ni en `dev`.**
+- Cada cambio va en su propia rama desde `dev`: `feat/…`, `fix/…`, `docs/…` o `chore/…`.
+- Commits en inglés con prefijo convencional: `feat:`, `fix:`, `docs:`, `test:`, `chore:`.
+- Pull request a `dev`, con la [plantilla](.github/pull_request_template.md) y las pruebas en verde. Se fusiona con **squash**.
+- Para sacar una versión: pull request de `dev` a `main`, fusionado con **merge commit** (nunca squash). Después, una etiqueta `vX.Y.Z` en `main` arma la versión.
+
+Más detalle en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Lo que sigue
 

@@ -111,7 +111,37 @@ ui/           interface in React 19, TypeScript, React Flow and CodeMirror 6
 casos/        small sample projects used by the tests
 ```
 
-The code, comments and interface are written in Spanish on purpose: the project is made for Spanish speakers who are learning. Contributions in English are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The code, comments and interface are written in Spanish on purpose: the project is made for Spanish speakers who are learning. Contributions in English are welcome.
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Analysis | Rust 2024, tree-sitter (TypeScript, Python) |
+| Desktop app | Tauri 2 (WebView2 on Windows) |
+| Interface | React 19, TypeScript, Vite, React Flow, CodeMirror 6 |
+| MCP server | Rust, JSON-RPC over stdio |
+| Tests | `cargo test`, Vitest and Testing Library |
+
+## GitHub Actions
+
+| When | Workflow | What runs |
+|---|---|---|
+| Pull request to `dev` or `main` | [`ci.yml`](.github/workflows/ci.yml) | Analysis and MCP tests and clippy on Windows, macOS and Linux; interface types and tests, and clippy for the whole app, on Windows |
+| Tag `v*` pushed to `main` | [`release.yml`](.github/workflows/release.yml) | Builds the Windows installer and the MCP server for Windows, Linux and macOS into a **draft** release, to check before publishing |
+| By hand | `ci.yml` | The same tests, from the Actions tab |
+
+Pushes to `dev` and `main` run nothing: changes reach them only through pull requests that already passed.
+
+## Workflow
+
+- `main` is the stable branch and `dev` is where changes are joined. **Nobody works directly on `main` or `dev`.**
+- Each change goes in its own branch from `dev`: `feat/…`, `fix/…`, `docs/…` or `chore/…`.
+- Commits in English with a conventional prefix: `feat:`, `fix:`, `docs:`, `test:`, `chore:`.
+- Pull request to `dev`, using the [template](.github/pull_request_template.md), with the tests green. It is merged with **squash**.
+- To release: a pull request from `dev` to `main`, merged with a **merge commit** (never squash). Then a tag `vX.Y.Z` on `main` builds the release.
+
+More in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Roadmap
 
