@@ -1,0 +1,45 @@
+# Pruebas de cada cambio. Corre en los pull request a dev y a main, y a mano.
+name: Pruebas
+
+on:
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Análisis y MCP (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      - name: Pruebas
+        run: cargo test -p nucleo -p mapa-codigo-mcp
+      - name: Revisión
+        run: cargo clippy -p nucleo -p mapa-codigo-mcp --all-targets -- -D warnings
+
+  ventana:
+    name: Programa de escritorio (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      - run: npm --prefix ui ci
+      - name: Tipos de la interfaz
+        run: npm --prefix ui run tipos
+      - name: Pruebas de la interfaz
+        run: npm --prefix ui test
+      - name: Revisión del programa
+        run: cargo clippy --workspace --all-targets -- -D warnings

@@ -1,0 +1,6 @@
+{
+  "identifier": "principal",
+  "description": "La ventana solo puede usar los comandos propios del programa",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

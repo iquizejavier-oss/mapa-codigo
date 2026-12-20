@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["nucleo", "src-tauri", "mcp"]
+
+[profile.dev]
+debug = "line-tables-only"
+
+# Las gramáticas se compilan optimizadas también al desarrollar: el análisis es 10 veces más rápido.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+strip = true
