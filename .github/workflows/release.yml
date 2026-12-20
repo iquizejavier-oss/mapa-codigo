@@ -1,0 +1,71 @@
+# Publica una versión: al subir una etiqueta v1.2.3 arma el instalador de Windows y el servidor MCP
+# para Windows, Linux y macOS, y los deja en un borrador de Release para revisarlo antes de publicarlo.
+name: Versión
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  borrador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crear el borrador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Mapa de Código $GITHUB_REF_NAME" --generate-notes
+
+  programa:
+    needs: borrador
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: npm --prefix ui ci
+      - name: Armar el instalador
+        run: node ui/node_modules/@tauri-apps/cli/tauri.js build
+      - name: Subir el instalador
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $instalador = Get-ChildItem target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          Copy-Item $instalador.FullName "Mapa-de-Codigo-$env:GITHUB_REF_NAME-windows-x64-setup.exe"
+          gh release upload $env:GITHUB_REF_NAME "Mapa-de-Codigo-$env:GITHUB_REF_NAME-windows-x64-setup.exe"
+
+  mcp:
+    needs: borrador
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            nombre: windows-x64.exe
+            archivo: mapa-codigo-mcp.exe
+          - os: ubuntu-latest
+            nombre: linux-x64
+            archivo: mapa-codigo-mcp
+          - os: macos-latest
+            nombre: macos-arm64
+            archivo: mapa-codigo-mcp
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Armar el servidor MCP
+        run: cargo build --release -p mapa-codigo-mcp
+      - name: Subirlo
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "target/release/${{ matrix.archivo }}" "mapa-codigo-mcp-${{ matrix.nombre }}"
+          gh release upload "$GITHUB_REF_NAME" "mapa-codigo-mcp-${{ matrix.nombre }}"
