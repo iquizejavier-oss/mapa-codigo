@@ -16,6 +16,7 @@ const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 const proyecto = (): Proyecto => ({ analisis, repo, hay_claude: true, permiso_claude: false })
 const leer = (id: string) => textos[`../../../casos/${EJEMPLOS[repo][0]}/${id}`]
+const imagenes = import.meta.glob('../../../casos/{tienda,ventas}/**/*.{png,jpg,jpeg,gif,webp,svg,ico}', { query: '?url', import: 'default' }) as Record<string, () => Promise<string>>
 
 /** Una lectura de mentira: corta el archivo en tramos separados por líneas vacías. */
 async function lecturaDeEjemplo(id: string): Promise<Lectura> {
@@ -69,6 +70,11 @@ export async function responder(comando: string, datos: Record<string, unknown>)
       const lee = leer(datos.id as string)
       if (!lee) throw 'Este archivo no es texto: es una imagen, una letra u otro formato.'
       return lee()
+    }
+    case 'leer_imagen': {
+      const imagen = imagenes[`../../../casos/${EJEMPLOS[repo][0]}/${datos.id}`]
+      if (!imagen) throw 'Este archivo no es una imagen que se pueda mostrar.'
+      return imagen()
     }
     case 'corregir': {
       const cambia = (f: Archivo): Archivo =>

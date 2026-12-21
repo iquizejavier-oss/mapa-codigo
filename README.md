@@ -12,7 +12,7 @@
 
 | | |
 |---|---|
-| **Code first, explained step by step** | Numbered bubbles over the code say what each part does, what it connects to (another file, an API route, a database table), and how it is written, for people learning to program. Tap a step and the code scrolls there. |
+| **Code first, explained step by step** | Numbered bubbles over the code say what each part does, what it connects to (another file, an API route, a database table), and how it is written, for people learning to program. Tap a step and the code scrolls there. Images and screenshots open as pictures, without leaving the PC. |
 | **Concept map** | Front, APIs, Back and Data as boxes that open level by level. Lines read like sentences: *Front asks APIs for data*, *Back stores and reads in Data*. |
 | **API routes, end to end** | For each route: which screen calls it, which file handles it, which functions it goes through and which tables it touches. |
 | **Explanations with your own AI** | Optional. It uses the Claude Code account signed in on that computer, and says exactly what will be sent before anything leaves the PC. |

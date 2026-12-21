@@ -188,3 +188,21 @@ fn express_con_require() {
     assert_eq!(rutas(&a), ["GET /api/clientes", "DELETE /api/clientes/:id"]);
     assert!(a.rutas.iter().all(|r| r.confirmada));
 }
+
+#[test]
+fn muestra_imagenes_del_proyecto_sin_salirse_de_el() {
+    let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../casos/tienda");
+    let a = caso("tienda");
+    let archivo = |id: &str| a.archivos.iter().find(|f| f.id == id).unwrap().clone();
+    let png = nucleo::imagen::leer(&raiz, &archivo("web/public/portada.png")).unwrap();
+    assert!(png.starts_with("data:image/png;base64,iVBORw0KGgo"), "{}", &png[..40]);
+    let svg = nucleo::imagen::leer(&raiz, &archivo("web/public/logo.svg")).unwrap();
+    assert!(svg.starts_with("data:image/svg+xml;base64,"));
+    assert!(nucleo::imagen::leer(&raiz, &archivo("web/src/index.css")).is_err());
+    let mut afuera = archivo("web/public/portada.png");
+    afuera.id = "../../README.md.png".into();
+    assert!(nucleo::imagen::leer(&raiz, &afuera).is_err());
+    let mut con_claves = archivo("web/public/portada.png");
+    con_claves.sensible = true;
+    assert!(nucleo::imagen::leer(&raiz, &con_claves).unwrap_err().to_string().contains("claves"));
+}
