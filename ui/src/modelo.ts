@@ -101,6 +101,14 @@ const VERBOS: Record<string, string> = {
 }
 
 export const nombreArchivo = (id: string) => id.slice(id.lastIndexOf('/') + 1)
+
+/** Imágenes que se pueden ver en la pestaña Código. Las mismas que acepta `nucleo/src/imagen.rs`. */
+const IMAGENES = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'ico', 'svg']
+export const esImagen = (id: string) => {
+  const nombre = nombreArchivo(id)
+  const punto = nombre.lastIndexOf('.')
+  return punto > 0 && IMAGENES.includes(nombre.slice(punto + 1).toLowerCase())
+}
 export const carpetaDe = (id: string) => (id.includes('/') ? id.slice(0, id.lastIndexOf('/')) : '')
 
 const separar = (s: string) => s.replace(/([a-záéíóúñ])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim()

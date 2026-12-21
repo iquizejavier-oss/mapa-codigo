@@ -2,7 +2,7 @@ import type { Burbuja } from './burbujas'
 import { resumenDeArchivo } from './burbujas'
 import { PedirAClaude } from './Claude'
 import { Conexiones } from './Detalle'
-import { APARTE, type Archivo, type Indice, nombreArchivo, nombreSimple, type Parte, PARTES, plural, type Proyecto, type Seleccion } from './modelo'
+import { APARTE, type Archivo, esImagen, type Indice, nombreArchivo, nombreSimple, type Parte, PARTES, plural, type Proyecto, type Seleccion } from './modelo'
 import type { EstadoLectura, Explicaciones } from './useExplicaciones'
 
 export type Fuente = 'conexiones' | 'claude'
@@ -47,7 +47,11 @@ export function PanelLectura(p: {
       {f.nota_autor ? <blockquote><p>{f.nota_autor}</p><footer>Nota de quien lo programó</footer></blockquote> : null}
 
       {!sePuedeLeer ? (
-        <p className="nota">{f.sensible ? 'Puede tener claves: no se muestra ni se envía a Claude.' : 'No es texto: es una imagen, una letra u otro formato.'}</p>
+        <p className="nota">
+          {f.sensible ? 'Puede tener claves: no se muestra ni se envía a Claude.'
+            : esImagen(f.id) ? 'Es una imagen: se ve en el centro tal como aparece en la pantalla. Se abre solo en esta computadora y no se envía a Claude.'
+            : 'No es texto: es una letra, un documento u otro formato que aquí no se puede mostrar.'}
+        </p>
       ) : (
         <>
           <section className="que-hace">

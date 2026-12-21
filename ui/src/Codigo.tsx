@@ -15,9 +15,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { armarArbol, type Rama } from './arbol'
 import { archivosParaEmpezar, type Burbuja, burbujasDeClaude, burbujasLocales, type Destino } from './burbujas'
 import { type Fuente, PanelLectura } from './Lectura'
-import { type Analisis, APARTE, type Indice, nombreArchivo, nombreSimple, type Parte, PARTES, type Proyecto, type Seleccion } from './modelo'
+import { type Analisis, APARTE, esImagen, type Indice, nombreArchivo, nombreSimple, type Parte, PARTES, type Proyecto, type Seleccion } from './modelo'
 import type { Lugar } from './PantallaProyecto'
-import { leerArchivo, mensajeDe } from './puente'
+import { leerArchivo, leerImagen, mensajeDe } from './puente'
 import type { Explicaciones } from './useExplicaciones'
 
 const COLORES = syntaxHighlighting(HighlightStyle.define([
@@ -255,7 +255,33 @@ function Codigos({ texto }: { texto: string }) {
   return <>{texto.split(/(`[^`]+`)/).map((t, i) => (t.startsWith('`') && t.endsWith('`') && t.length > 2 ? <code key={i}>{t.slice(1, -1)}</code> : t))}</>
 }
 
-type Cargado = { id: string; texto: string } | { id: string; error: string }
+type Cargado = { clave: string } & ({ texto: string } | { imagen: string } | { error: string })
+
+const peso = (b: number) => (b < 1024 ? `${b} bytes` : b < 1024 * 1024 ? `${Math.round(b / 1024)} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`)
+
+/** Una imagen del proyecto tal como se ve en pantalla. Las muy chicas, como los íconos, se agrandan para verlas. */
+function VistaImagen({ id, src, bytes, alVerCodigo }: { id: string; src: string; bytes: number; alVerCodigo?: () => void }) {
+  const [medida, setMedida] = useState<[number, number] | null>(null)
+  const chica = medida && medida[0] < 96 && medida[1] < 96
+  return (
+    <figure className="vista-imagen">
+      <div className="lienzo">
+        <img
+          src={src}
+          alt={`Imagen ${nombreArchivo(id)}`}
+          style={chica ? { width: medida[0] * 4, imageRendering: 'pixelated' } : undefined}
+          onLoad={(e) => setMedida([e.currentTarget.naturalWidth, e.currentTarget.naturalHeight])}
+        />
+      </div>
+      <figcaption>
+        <span>
+          {medida ? `${medida[0]} × ${medida[1]} píxeles, ` : ''}{peso(bytes)}{chica ? '. Se ve 4 veces más grande.' : ''}
+        </span>
+        {alVerCodigo ? <button onClick={alVerCodigo}>Ver su código</button> : null}
+      </figcaption>
+    </figure>
+  )
+}
 
 export default function Codigo({ proyecto, ix, abiertos, lugar, tecnica, explicaciones: ex, alAbrir, alCerrar, alIr, alElegir, alCambiarParte }: {
   proyecto: Proyecto
@@ -276,19 +302,24 @@ export default function Codigo({ proyecto, ix, abiertos, lugar, tecnica, explica
   const [verBurbujas, setVerBurbujas] = useState(true)
   const [fuentes, setFuentes] = useState<Record<string, Fuente>>({})
   const [pasoDe, setPasoDe] = useState<Record<string, number | null>>({})
+  // Un SVG es imagen y también código: se ve como imagen, salvo que se pida su código.
+  const [codigoDe, setCodigoDe] = useState<string | null>(null)
   const actual = lugar && ix.archivo.has(lugar.id) ? lugar.id : null
+  const verImagen = !!actual && esImagen(actual) && codigoDe !== actual
+  const clave = actual ? `${actual} ${verImagen ? 'imagen' : 'texto'}` : null
 
   useEffect(() => {
-    if (!actual) return
+    if (!actual || !clave) return
     let vigente = true
-    leerArchivo(actual).then(
-      (texto) => vigente && setCargado({ id: actual, texto }),
-      (e) => vigente && setCargado({ id: actual, error: mensajeDe(e) }),
+    const pedido = verImagen ? leerImagen(actual).then((imagen) => ({ clave, imagen })) : leerArchivo(actual).then((texto) => ({ clave, texto }))
+    pedido.then(
+      (c) => vigente && setCargado(c),
+      (e) => vigente && setCargado({ clave, error: mensajeDe(e) }),
     )
     return () => {
       vigente = false
     }
-  }, [actual, analisis])
+  }, [actual, clave, verImagen, analisis])
 
   const { buscarLectura } = ex
   useEffect(() => {
@@ -374,9 +405,21 @@ export default function Codigo({ proyecto, ix, abiertos, lugar, tecnica, explica
               </>
             ) : null}
           </div>
-        ) : cargado?.id !== actual ? <p className="tenue cargando" role="status">Abriendo…</p>
+        ) : cargado?.clave !== clave ? <p className="tenue cargando" role="status">Abriendo…</p>
           : 'error' in cargado ? <div className="vacio"><p>{cargado.error}</p></div>
-          : (
+          : 'imagen' in cargado ? (
+            <VistaImagen
+              key={clave}
+              id={actual}
+              src={cargado.imagen}
+              bytes={archivo?.bytes ?? 0}
+              alVerCodigo={archivo && archivo.lineas > 0 ? () => setCodigoDe(actual) : undefined}
+            />
+          ) : (
+            <>
+            {esImagen(actual) ? (
+              <div className="hoja-barra"><button onClick={() => setCodigoDe(null)}>Ver como imagen</button></div>
+            ) : null}
             <Editor
               id={actual}
               texto={cargado.texto}
@@ -387,6 +430,7 @@ export default function Codigo({ proyecto, ix, abiertos, lugar, tecnica, explica
               alPaso={ponerPaso}
               alIr={alIr}
             />
+            </>
           )}
       </div>
       <PanelLectura

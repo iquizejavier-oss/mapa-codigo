@@ -120,6 +120,18 @@ async fn leer_archivo(estado: State<'_, Estado>, id: String) -> Result<String, S
     .await
 }
 
+/// Una imagen del proyecto abierto, lista para un `<img>`. No sale de la PC.
+#[tauri::command]
+async fn leer_imagen(estado: State<'_, Estado>, id: String) -> Result<String, String> {
+    let a = estado.actual()?.analisis;
+    aparte(move || {
+        let f = a.archivos.iter().find(|f| f.id == id);
+        let f = f.ok_or_else(|| anyhow::anyhow!("Ese archivo no es parte del proyecto"))?;
+        nucleo::imagen::leer(a.raiz.as_ref(), f)
+    })
+    .await
+}
+
 /// Cambia un archivo de parte, o vuelve a la automática con `None`.
 #[tauri::command]
 async fn corregir(estado: State<'_, Estado>, id: String, parte: Option<Parte>) -> Result<Arc<Analisis>, String> {
@@ -208,6 +220,7 @@ fn main() {
             abrir_repo,
             abrir_carpeta,
             leer_archivo,
+            leer_imagen,
             corregir,
             permitir_claude,
             explicacion_guardada,

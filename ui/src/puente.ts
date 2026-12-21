@@ -15,6 +15,7 @@ export const listarRepos = () => pedir<{ repos: Repo[]; aviso: string | null }>(
 export const abrirRepo = (nombre: string, actualizar = false) => pedir<Proyecto>('abrir_repo', { nombre, actualizar })
 export const abrirCarpeta = () => pedir<Proyecto | null>('abrir_carpeta')
 export const leerArchivo = (id: string) => pedir<string>('leer_archivo', { id })
+export const leerImagen = (id: string) => pedir<string>('leer_imagen', { id })
 export const corregir = (id: string, parte: Parte | null) => pedir<Analisis>('corregir', { id, parte })
 export const permitirClaude = () => pedir<void>('permitir_claude')
 export const explicacionGuardada = (objetivo: Objetivo) => pedir<Explicacion | null>('explicacion_guardada', { objetivo })

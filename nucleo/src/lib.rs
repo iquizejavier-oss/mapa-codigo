@@ -4,6 +4,7 @@ pub mod clasificar;
 pub mod conexiones;
 pub mod explicar;
 pub mod hechos;
+pub mod imagen;
 pub mod inventario;
 pub mod lenguajes;
 pub mod modelo;

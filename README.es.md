@@ -12,7 +12,7 @@
 
 | | |
 |---|---|
-| **El código primero, explicado paso a paso** | Burbujas numeradas sobre el código dicen qué hace cada parte, con qué se conecta (otro archivo, una dirección de la API, una tabla) y cómo se escribe, para quien aprende a programar. Al tocar un paso, el código va ahí. |
+| **El código primero, explicado paso a paso** | Burbujas numeradas sobre el código dicen qué hace cada parte, con qué se conecta (otro archivo, una dirección de la API, una tabla) y cómo se escribe, para quien aprende a programar. Al tocar un paso, el código va ahí. Las imágenes y capturas se abren como imagen, sin salir de la PC. |
 | **Mapa conceptual** | Front, APIs, Back y Datos como cajas que se abren por niveles. Las líneas se leen como frases: *Front pide datos a APIs*, *Back guarda y lee en Datos*. |
 | **Direcciones de la API, de punta a punta** | Para cada dirección: qué pantalla la usa, qué archivo la atiende, por qué funciones pasa y qué tablas toca. |
 | **Explicaciones con tu propia IA** | Opcional. Usa la cuenta de Claude Code abierta en esa computadora, y dice exactamente qué se envía antes de que algo salga de la PC. |
