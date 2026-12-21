@@ -1,6 +1,6 @@
 [package]
 name = "mapa-codigo-mcp"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "MIT"
 description = "Servidor MCP de Mapa de Código: deja que cualquier IA con MCP lea tus proyectos ya explicados"
